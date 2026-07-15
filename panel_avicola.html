@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Panel de Control - Avícola Andina</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #f5f0eb;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .menu-container {
+            max-width: 1200px;
+            width: 100%;
+            text-align: center;
+        }
+        .menu-container h1 {
+            font-size: 36px;
+            color: #1e293b;
+            margin-bottom: 6px;
+        }
+        .menu-container h1 span {
+            color: #b45309;
+        }
+        .menu-container .sub {
+            color: #64748b;
+            font-size: 18px;
+            margin-bottom: 40px;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-top: 20px;
+        }
+        .menu-card {
+            background: white;
+            border-radius: 24px;
+            padding: 32px 20px 28px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e9e1d9;
+            transition: 0.2s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .menu-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+            border-color: #b45309;
+        }
+        .menu-card .icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+        .menu-card h2 {
+            font-size: 20px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        .menu-card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .view {
+            display: none;
+            max-width: 1400px;
+            width: 100%;
+            background: white;
+            border-radius: 32px;
+            padding: 28px 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.05);
+            margin: 0 auto;
+            position: relative;
+        }
+        .view.active {
+            display: block;
+        }
+
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e9e1d9;
+            padding-bottom: 14px;
+        }
+        .view-header h2 {
+            font-size: 24px;
+            color: #1e293b;
+        }
+        .view-header h2 span {
+            color: #b45309;
+        }
+        .btn-back {
+            background: #f1f5f9;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.15s;
+        }
+        .btn-back:hover {
+            background: #e2e8f0;
+        }
+
+        .legend-global {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 30px;
+            background: #f1f5f9;
+            padding: 10px 20px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .legend-global span {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .dot {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 40px;
+        }
+        .dot.green {
+            background: #22c55e;
+        }
+        .dot.yellow {
+            background: #eab308;
+        }
+        .dot.red {
+            background: #ef4444;
+        }
+
+        .subgrid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin: 16px 0;
+        }
+        .subgrid .subcard {
+            background: #fcfaf8;
+            border-radius: 18px;
+            padding: 16px 14px;
+            border: 1px solid #e9e1d9;
+            cursor: pointer;
+            transition: 0.15s;
+            text-align: center;
+        }
+        .subgrid .subcard:hover {
+            border-color: #b45309;
+            background: #f8f0e8;
+        }
+        .subgrid .subcard .icono {
+            font-size: 28px;
+        }
+        .subgrid .subcard .titulo {
+            font-weight: 600;
+            font-size: 14px;
+            margin: 6px 0 2px;
+            color: #1e293b;
+        }
+        .subgrid .subcard .desc {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: white;
+            border-radius: 28px;
+            max-width: 900px;
+            width: 100%;
+            max-height: 85vh;
+            overflow-y: auto;
+            padding: 28px 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        .modal-box .close-modal {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: #f1f5f9;
+            border: none;
+            font-size: 22px;
+            padding: 4px 14px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+        .modal-box .close-modal:hover {
+            background: #e2e8f0;
+        }
+        .modal-box h3 {
+            font-size: 22px;
+            color: #1e293b;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e9e1d9;
+            padding-bottom: 10px;
+        }
+        .modal-box table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin: 12px 0;
+        }
+        .modal-box th {
+            background: #f1f5f9;
+            text-align: left;
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .modal-box td {
+            padding: 8px 10px;
+            border: 1px solid #e2e8f0;
+        }
+        .modal-box .highlight {
+            background: #dcfce7;
+            font-weight: 600;
+        }
+        .modal-box .pronostico-grafico {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre;
+            overflow-x: auto;
+            margin: 12px 0;
+        }
+
+        .actividad-wrapper {
+            background: white;
+            border-radius: 14px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            border: 1px solid #ede8e2;
+        }
+        .actividad-wrapper .nombre-act {
+            font-weight: 600;
+            font-size: 14px;
+            color: #0f172a;
+        }
+        .actividad-wrapper .leyenda-act {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            font-size: 11px;
+            color: #475569;
+            background: #f8fafc;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin: 4px 0 8px;
+        }
+        .actividad-wrapper .leyenda-act .v {
+            color: #15803d;
+            font-weight: 600;
+        }
+        .actividad-wrapper .leyenda-act .a {
+            color: #a16207;
+            font-weight: 600;
+        }
+        .actividad-wrapper .leyenda-act .r {
+            color: #b91c1c;
+            font-weight: 600;
+        }
+
+        .actividad-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px 16px;
+        }
+        .actividad-row input {
+            width: 80px;
+            padding: 5px 10px;
+            border: 1px solid #d1cbc4;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .actividad-row input:focus {
+            outline: 2px solid #b45309;
+            border-color: transparent;
+        }
+        .actividad-row .badge {
+            font-size: 12px;
+            font-weight: 700;
+            padding: 3px 14px;
+            border-radius: 40px;
+            background: #e2e8f0;
+            color: #1e293b;
+            min-width: 50px;
+            text-align: center;
+        }
+        .actividad-row .pct {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1e293b;
+            min-width: 44px;
+        }
+
+        .actividad-wrapper.verde {
+            border-left: 5px solid #22c55e;
+        }
+        .actividad-wrapper.verde .badge {
+            background: #dcfce7;
+            color: #15803d;
+        }
+        .actividad-wrapper.amarillo {
+            border-left: 5px solid #eab308;
+        }
+        .actividad-wrapper.amarillo .badge {
+            background: #fef9c3;
+            color: #a16207;
+        }
+        .actividad-wrapper.rojo {
+            border-left: 5px solid #ef4444;
+        }
+        .actividad-wrapper.rojo .badge {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .area-block {
+            background: #fcfaf8;
+            border-radius: 20px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+            border: 1px solid #ebe5de;
+        }
+        .area-block .area-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 2px;
+        }
+        .area-block .area-status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 16px;
+            border-radius: 40px;
+            display: inline-block;
+            margin-bottom: 12px;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .proceso-block {
+            background: white;
+            border-radius: 14px;
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            border: 1px solid #ede8e2;
+        }
+        .proceso-block .proceso-title {
+            font-weight: 600;
+            color: #0f172a;
+            font-size: 14px;
+            margin-bottom: 10px;
+            border-bottom: 1px dashed #e2dcd4;
+            padding-bottom: 5px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .kpi-card {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 16px 18px;
+            border-left: 6px solid #94a3b8;
+        }
+        .kpi-card .label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+        }
+        .kpi-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            margin: 4px 0 2px;
+        }
+        .kpi-card .detail {
+            font-size: 12px;
+            color: #64748b;
+        }
+        .green {
+            border-left-color: #22c55e;
+        }
+        .yellow {
+            border-left-color: #eab308;
+        }
+        .red {
+            border-left-color: #ef4444;
+        }
+
+        .slicer-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px 24px;
+            background: #f8fafc;
+            padding: 12px 20px;
+            border-radius: 40px;
+            margin-bottom: 24px;
+            align-items: center;
+        }
+        .slicer-bar label {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+        }
+        .slicer-bar select {
+            padding: 6px 14px;
+            border: 1px solid #d1cbc4;
+            border-radius: 30px;
+            background: white;
+            font-weight: 500;
+        }
+
+        .chart-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            height: 180px;
+            padding-top: 10px;
+            position: relative;
+        }
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 32px;
+        }
+        .bar-wrapper .pct-label {
+            font-size: 10px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 4px;
+            background: white;
+            padding: 0 4px;
+            border-radius: 4px;
+        }
+        .bar-wrapper .bar {
+            width: 28px;
+            border-radius: 6px 6px 0 0;
+            min-height: 4px;
+            transition: height 0.3s ease;
+        }
+        .bar-wrapper .bar-label {
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .bar-wrapper .bar.green {
+            background: #22c55e;
+        }
+        .bar-wrapper .bar.yellow {
+            background: #eab308;
+        }
+        .bar-wrapper .bar.red {
+            background: #ef4444;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-top: 12px;
+        }
+        .chart-box {
+            background: #fafcff;
+            border-radius: 20px;
+            padding: 18px 16px 20px;
+            border: 1px solid #ebe5de;
+        }
+        .chart-box h4 {
+            font-size: 15px;
+            color: #1e293b;
+            margin-bottom: 12px;
+            text-align: center;
+            border-bottom: 1px dashed #e2dcd4;
+            padding-bottom: 8px;
+        }
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 900px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+            }
+            .subgrid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .view {
+                padding: 16px;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .slicer-bar {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 24px;
+            }
+        }
+        @media (max-width: 600px) {
+            .subgrid {
+                grid-template-columns: 1fr;
+            }
+            .modal-box {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========================================================== -->
+    <!-- MENÚ PRINCIPAL                                              -->
+    <!-- ========================================================== -->
+    <div id="menuContainer" class="menu-container">
+        <h1>🥚 Avícola <span>Andina</span></h1>
+        <p class="sub">Panel de Control · Selecciona una vista</p>
+        <div class="menu-grid">
+            <a href="#" class="menu-card" onclick="showView('detallesView')">
+                <div class="icon">📋</div>
+                <h2>Detalles e Información General</h2>
+                <p>Resumen ejecutivo, cronograma, costos, producción, ganancias y gráfica de evolución.</p>
+            </a>
+            <a href="#" class="menu-card" onclick="showView('gerenciaView')">
+                <div class="icon">📈</div>
+                <h2>Gerencia</h2>
+                <p>Vista del Gerente. KPI, slicers y 5 gráficos interactivos tipo Power BI.</p>
+            </a>
+            <a href="#" class="menu-card" onclick="showView('controlView')">
+                <div class="icon">🛠️</div>
+                <h2>Control</h2>
+                <p>Vista del Supervisor/Jefe. Actividades por proceso con semáforo y leyenda individual.</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- VISTA 1: DETALLES / INFORMACIÓN GENERAL                    -->
+    <!-- ========================================================== -->
+    <div id="detallesView" class="view">
+        <div class="view-header">
+            <h2>📋 Detalles e <span>Información General</span></h2>
+            <button class="btn-back" onclick="showView('menu')">← Volver al menú</button>
+        </div>
+
+        <div class="legend-global">
+            <span><span class="dot green"></span> Verde (95–100%) · Óptimo</span>
+            <span><span class="dot yellow"></span> Amarillo (85–94%) · Alerta</span>
+            <span><span class="dot red"></span> Rojo (&lt;85%) · Crítico</span>
+        </div>
+
+        <div class="subgrid">
+            <div class="subcard" onclick="openModal('modal1')">
+                <div class="icono">🥚</div>
+                <div class="titulo">Resumen Ejecutivo</div>
+                <div class="desc">Indicadores clave y ganancia por período</div>
+            </div>
+            <div class="subcard" onclick="openModal('modal2')">
+                <div class="icono">📅</div>
+                <div class="titulo">Cronograma de Ciclos</div>
+                <div class="desc">3 ciclos de producción (2,000 gallinas)</div>
+            </div>
+            <div class="subcard" onclick="openModal('modal3')">
+                <div class="icono">💰</div>
+                <div class="titulo">Costos y MP</div>
+                <div class="desc">Inversión inicial, etapas y resumen de costos</div>
+            </div>
+            <div class="subcard" onclick="openModal('modal4')">
+                <div class="icono">🐔</div>
+                <div class="titulo">Consumo y Producción</div>
+                <div class="desc">Alimento, producción y desglose de gastos</div>
+            </div>
+            <div class="subcard" onclick="openModal('modal5')">
+                <div class="icono">📈</div>
+                <div class="titulo">Pronóstico y Ganancias</div>
+                <div class="desc">Pronóstico de demanda + Estado de ganancias</div>
+            </div>
+        </div>
+
+        <!-- MODAL 5: Pronóstico + Ganancias con gráfica -->
+        <div class="modal-overlay" id="modal5">
+            <div class="modal-box">
+                <button class="close-modal" onclick="closeModal('modal5')">✕</button>
+                <h3>📈 Pronóstico de la Demanda</h3>
+                <div class="pronostico-grafico">
+                    <strong>Gráfico de Líneas - Demanda vs Pronóstico</strong>
+                    <br>
+                    Cantidad (kg)
+                    <br>
+                    2,000 ┤
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│                             ⚪───⚪ Pronóstico
+                    <br>
+                    1,900 ┤                        ⚪───⚪
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│                   ⚪───⚪
+                    <br>
+                    1,800 ┤              ⚪───⚪
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│         ⚪───⚪
+                    <br>
+                    1,700 ┤    ⚪───⚪
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│ ⚪───⚪
+                    <br>
+                    1,600 ┤ ⚪
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│
+                    <br>
+                    1,500 ┤
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│
+                    <br>
+                    1,400 ┤
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│
+                    <br>
+                    1,300 ┤
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;└────────────────────────────────────────────
+                    <br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Ene   Feb   Mar   Abr   May   Jun   Jul
+                    <br>
+                    <br>
+                    ●───● Demanda real
+                    <br>
+                    ⚪───⚪ Pronóstico
+                </div>
+
+                <h4>Resultados del Pronóstico</h4>
+                <table>
+                    <tr><th>Periodo</th><th>X</th><th>Demanda (Y)</th><th>XY</th><th>X²</th><th>Pronóstico (kg)</th></tr>
+                    <tr><td>Enero</td><td>1</td><td>1,441</td><td>1,441</td><td>1</td><td>1,401</td></tr>
+                    <tr><td>Febrero</td><td>2</td><td>1,533</td><td>3,064</td><td>4</td><td>1,474</td></tr>
+                    <tr><td>Marzo</td><td>3</td><td>1,404</td><td>4,212</td><td>9</td><td>1,547</td></tr>
+                    <tr><td>Abril</td><td>4</td><td>1,626</td><td>6,481</td><td>16</td><td>1,621</td></tr>
+                    <tr><td>Mayo</td><td>5</td><td>1,718</td><td>8,552</td><td>25</td><td>1,694</td></tr>
+                    <tr><td>Junio</td><td>6</td><td>1,810</td><td>10,836</td><td>36</td><td>1,767</td></tr>
+                    <tr><td>Julio</td><td>7</td><td>—</td><td>—</td><td>—</td><td>1,840</td></tr>
+                </table>
+
+                <h3 style="margin-top:24px;">📈 Estado de Ganancias (Mes 1 al 36)</h3>
+                <div style="max-height:300px; overflow-y:auto; font-size:11px;">
+                    <table>
+                        <tr><th>Mes</th><th>Evento</th><th>Ingreso</th><th>Gasto</th><th>Flujo</th><th>Acumulado</th></tr>
+                        <tr><td>1</td><td>Inv. + Crianza</td><td>0</td><td>8,420</td><td>-8,420</td><td>-8,420</td></tr>
+                        <tr><td>2</td><td>Crianza</td><td>0</td><td>8,420</td><td>-8,420</td><td>-16,840</td></tr>
+                        <tr><td>3</td><td>Crianza</td><td>0</td><td>8,420</td><td>-8,420</td><td>-25,260</td></tr>
+                        <tr><td>4</td><td>Crianza</td><td>0</td><td>8,420</td><td>-8,420</td><td>-33,680</td></tr>
+                        <tr><td>5</td><td>Crianza</td><td>0</td><td>8,420</td><td>-8,420</td><td>-42,100</td></tr>
+                        <tr><td>6</td><td>Crianza</td><td>0</td><td>8,420</td><td>-8,420</td><td>-50,520</td></tr>
+                        <tr><td>7</td><td>Inicio Prod. C1</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>-38,468</td></tr>
+                        <tr><td>8</td><td>Prod. C1</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>-26,416</td></tr>
+                        <tr><td>9</td><td>Prod. C1</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>-14,364</td></tr>
+                        <tr><td>10</td><td>Prod. C1</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>-2,312</td></tr>
+                        <tr><td class="highlight">11</td><td class="highlight">Prod. C1 ✅ RECUPERACIÓN</td><td class="highlight">35,112</td><td class="highlight">23,060</td><td class="highlight">+12,052</td><td class="highlight">+9,740</td></tr>
+                        <tr><td>12</td><td>Prod. C1</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+21,792</td></tr>
+                        <tr><td>13</td><td>Prod. C1 + Cría C2</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+25,424</td></tr>
+                        <tr><td>14</td><td>Prod. C1 + Cría C2</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+29,056</td></tr>
+                        <tr><td>15</td><td>Prod. C1 + Cría C2</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+32,688</td></tr>
+                        <tr><td>16</td><td>Prod. C1 + Cría C2</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+36,320</td></tr>
+                        <tr><td>17</td><td>Prod. C1 + Cría C2</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+39,952</td></tr>
+                        <tr><td>18</td><td>Prod. C1 + Venta L1</td><td>55,112</td><td>31,480</td><td>+23,632</td><td>+63,584</td></tr>
+                        <tr><td>19</td><td>Inicio Prod. C2</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+75,636</td></tr>
+                        <tr><td>20</td><td>Prod. C2</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+87,688</td></tr>
+                        <tr><td>21</td><td>Prod. C2</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+99,740</td></tr>
+                        <tr><td>22</td><td>Prod. C2</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+111,792</td></tr>
+                        <tr><td>23</td><td>Prod. C2</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+123,844</td></tr>
+                        <tr><td>24</td><td>Prod. C2</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+135,896</td></tr>
+                        <tr><td>25</td><td>Prod. C2 + Cría C3</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+139,528</td></tr>
+                        <tr><td>26</td><td>Prod. C2 + Cría C3</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+143,160</td></tr>
+                        <tr><td>27</td><td>Prod. C2 + Cría C3</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+146,792</td></tr>
+                        <tr><td>28</td><td>Prod. C2 + Cría C3</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+150,424</td></tr>
+                        <tr><td>29</td><td>Prod. C2 + Cría C3</td><td>35,112</td><td>31,480</td><td>+3,632</td><td>+154,056</td></tr>
+                        <tr><td>30</td><td>Prod. C2 + Venta L2</td><td>55,112</td><td>31,480</td><td>+23,632</td><td>+177,688</td></tr>
+                        <tr><td>31</td><td>Inicio Prod. C3</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+189,740</td></tr>
+                        <tr><td>32</td><td>Prod. C3</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+201,792</td></tr>
+                        <tr><td>33</td><td>Prod. C3</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+213,844</td></tr>
+                        <tr><td>34</td><td>Prod. C3</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+225,896</td></tr>
+                        <tr><td>35</td><td>Prod. C3</td><td>35,112</td><td>23,060</td><td>+12,052</td><td>+237,948</td></tr>
+                        <tr><td>36</td><td>Prod. C3 + Venta L3</td><td>55,112</td><td>23,060</td><td>+32,052</td><td>+270,000</td></tr>
+                    </table>
+                </div>
+                <div style="margin-top:12px; background:#f8fafc; padding:10px 14px; border-radius:12px; font-size:13px;">
+                    <strong>📌 Hitos Clave:</strong><br>
+                    • Mes 6: Máxima pérdida (-50,520)<br>
+                    • <span style="color:#15803d; font-weight:700;">Mes 11: ✅ RECUPERACIÓN (+9,740)</span><br>
+                    • Mes 18: Venta Lote 1 (+63,584)<br>
+                    • Mes 30: Venta Lote 2 (+177,688)<br>
+                    • Mes 36: Fin proyecto (+270,000)
+                </div>
+            </div>
+        </div>
+
+        <!-- Modales 1-4 (resumen) -->
+        <div class="modal-overlay" id="modal1"><div class="modal-box"><button class="close-modal" onclick="closeModal('modal1')">✕</button><h3>🥚 Resumen Ejecutivo</h3><table><tr><th>INDICADOR</th><th>VALOR</th></tr><tr><td>Empresa</td><td>Avícola Andina</td></tr><tr><td>Raza</td><td>Hy-Line Brown</td></tr><tr><td>Gallinas</td><td>2,000</td></tr><tr><td>Postura</td><td>95%</td></tr><tr><td>Precio</td><td>S/ 7.00</td></tr><tr><td>Inversión</td><td>S/ 50,100</td></tr><tr><td class="highlight">Recuperación</td><td class="highlight">Mes 11</td></tr></table></div></div>
+        <div class="modal-overlay" id="modal2"><div class="modal-box"><button class="close-modal" onclick="closeModal('modal2')">✕</button><h3>📅 Cronograma de Ciclos</h3><table><tr><th>Mes</th><th>C1</th><th>C2</th><th>C3</th><th>Gallinas</th><th>Huevos</th></tr><tr><td>1-6</td><td>Crianza</td><td>—</td><td>—</td><td>0</td><td>❌</td></tr><tr><td>7-12</td><td>Producción</td><td>—</td><td>—</td><td>2,000</td><td>✅</td></tr><tr><td>13-18</td><td>Producción</td><td>Crianza</td><td>—</td><td>2,000</td><td>✅</td></tr><tr><td>19-24</td><td>—</td><td>Producción</td><td>—</td><td>2,000</td><td>✅</td></tr><tr><td>25-30</td><td>—</td><td>Producción</td><td>Crianza</td><td>2,000</td><td>✅</td></tr><tr><td>31-36</td><td>—</td><td>—</td><td>Producción</td><td>2,000</td><td>✅</td></tr><tr><td>37-42</td><td>—</td><td>—</td><td>Producción</td><td>2,000</td><td>✅</td></tr><tr><td>43-48</td><td>—</td><td>—</td><td>—</td><td>0</td><td>❌</td></tr></table></div></div>
+        <div class="modal-overlay" id="modal3"><div class="modal-box"><button class="close-modal" onclick="closeModal('modal3')">✕</button><h3>💰 Costos y MP</h3><table><tr><th>Concepto</th><th>Total</th></tr><tr><td>Inversión inicial</td><td>50,100</td></tr><tr><td>Etapa 1: Crianza</td><td>52,520</td></tr><tr><td>Etapa 2: Producción</td><td>229,840</td></tr><tr><td>Etapa 3: Recolección</td><td>9,720</td></tr><tr><td>Mano de obra (18 meses)</td><td>64,800</td></tr><tr><td><strong>GASTO TOTAL</strong></td><td><strong>406,980</strong></td></tr></table></div></div>
+        <div class="modal-overlay" id="modal4"><div class="modal-box"><button class="close-modal" onclick="closeModal('modal4')">✕</button><h3>🐔 Consumo y Producción</h3><table><tr><th>Período</th><th>Huevos</th><th>Kilos</th><th>Ingreso</th></tr><tr><td>Diario</td><td>1,900</td><td>167</td><td>1,169</td></tr><tr><td>Semanal</td><td>13,300</td><td>1,169</td><td>8,183</td></tr><tr><td>Mensual</td><td>57,000</td><td>5,016</td><td>35,112</td></tr></table></div></div>
+
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- VISTA 2: GERENCIA                                           -->
+    <!-- ========================================================== -->
+    <div id="gerenciaView" class="view">
+        <div class="view-header">
+            <h2>📈 <span>Gerencia</span></h2>
+            <button class="btn-back" onclick="showView('menu')">← Volver al menú</button>
+        </div>
+
+        <div class="legend-global">
+            <span><span class="dot green"></span> Verde (95–100%) · Óptimo</span>
+            <span><span class="dot yellow"></span> Amarillo (85–94%) · Alerta</span>
+            <span><span class="dot red"></span> Rojo (&lt;85%) · Crítico</span>
+        </div>
+
+        <div class="slicer-bar">
+            <label>📅 Mes: <select id="mesSelect" onchange="actualizarTodo()">
+                <option value="0">Enero</option><option value="1">Febrero</option><option value="2" selected>Marzo</option>
+                <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option><option value="6">Julio</option>
+            </select></label>
+            <label>🏭 Planta: <span style="font-weight:700;color:#b45309;">Chincha</span></label>
+            <label>📂 Área: <select id="areaSelect" onchange="actualizarTodo()">
+                <option value="todas">Todas</option>
+                <option value="Almacén insumos">Almacén insumos</option>
+                <option value="Galpones prod.">Galpones prod.</option>
+                <option value="Planta proces.">Planta proces.</option>
+                <option value="Almacén PT">Almacén PT</option>
+            </select></label>
+        </div>
+
+        <div class="kpi-grid" id="kpiGrid">
+            <div class="kpi-card green"><div class="label">💰 Ventas Totales</div><div class="value" id="ventasVal">S/ 35,112</div><div class="detail">Mes seleccionado</div></div>
+            <div class="kpi-card green"><div class="label">📦 Producción Total</div><div class="value" id="prodVal">5,016 kg</div><div class="detail">Mes seleccionado</div></div>
+            <div class="kpi-card green"><div class="label">📈 Ganancia Acumulada</div><div class="value" id="gananciaVal">S/ 12,052</div><div class="detail">Mes seleccionado</div></div>
+            <div class="kpi-card green"><div class="label">🥚 Postura</div><div class="value" id="posturaVal">95%</div><div class="detail">Meta ≥ 95%</div></div>
+            <div class="kpi-card green"><div class="label">📉 Mermas</div><div class="value" id="mermasVal">2.5%</div><div class="detail">Meta ≤ 3%</div></div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-box full-width" id="chartGeneral"><h4>📊 Evolución mensual - General</h4><div class="chart-container" id="chartGeneralContainer"></div></div>
+            <div class="chart-box" id="chartAlmacen"><h4>📊 Evolución mensual - Almacén de insumos</h4><div class="chart-container" id="chartAlmacenContainer"></div></div>
+            <div class="chart-box" id="chartGalpones"><h4>📊 Evolución mensual - Galpones de producción</h4><div class="chart-container" id="chartGalponesContainer"></div></div>
+            <div class="chart-box" id="chartPlanta"><h4>📊 Evolución mensual - Planta de procesamiento</h4><div class="chart-container" id="chartPlantaContainer"></div></div>
+            <div class="chart-box" id="chartPT"><h4>📊 Evolución mensual - Almacén de producto terminado</h4><div class="chart-container" id="chartPTContainer"></div></div>
+        </div>
+    </div>
+
+    <!-- ========================================================== -->
+    <!-- VISTA 3: CONTROL (CORREGIDA)                                -->
+    <!-- ========================================================== -->
+    <div id="controlView" class="view">
+        <div class="view-header">
+            <h2>🛠️ <span>Control</span></h2>
+            <button class="btn-back" onclick="showView('menu')">← Volver al menú</button>
+        </div>
+        <div class="legend-global">
+            <span><span class="dot green"></span> Verde (95–100%) · Óptimo</span>
+            <span><span class="dot yellow"></span> Amarillo (85–94%) · Alerta</span>
+            <span><span class="dot red"></span> Rojo (&lt;85%) · Crítico</span>
+        </div>
+        <div id="controlContainer"></div>
+    </div>
+
+    <script>
+        // NAVEGACIÓN
+        function showView(viewId) {
+            const menu = document.getElementById('menuContainer');
+            const views = document.querySelectorAll('.view');
+            views.forEach(v => v.classList.remove('active'));
+            if (viewId === 'menu') { menu.style.display = 'block'; return; }
+            menu.style.display = 'none';
+            document.getElementById(viewId).classList.add('active');
+            if (viewId === 'controlView') setTimeout(renderControlPanel, 100);
+        }
+
+        // MODALES
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('active'); });
+        });
+
+        // ===== GERENCIA =====
+        const meses = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul'];
+        const datos = {
+            general: [85, 88, 92, 90, 93, 95, 97],
+            almacen: [96, 97, 98, 97, 99, 98, 100],
+            galpones: [88, 89, 91, 90, 92, 93, 95],
+            planta: [85, 86, 88, 87, 89, 90, 92],
+            pt: [95, 96, 97, 96, 98, 97, 99]
+        };
+        const areasMap = {
+            'todas': { label: 'General', data: datos.general, containerId: 'chartGeneralContainer', chartId: 'chartGeneral' },
+            'Almacén insumos': { label: 'Almacén de insumos', data: datos.almacen, containerId: 'chartAlmacenContainer',
+                chartId: 'chartAlmacen' },
+            'Galpones prod.': { label: 'Galpones de producción', data: datos.galpones, containerId: 'chartGalponesContainer',
+                chartId: 'chartGalpones' },
+            'Planta proces.': { label: 'Planta de procesamiento', data: datos.planta, containerId: 'chartPlantaContainer',
+                chartId: 'chartPlanta' },
+            'Almacén PT': { label: 'Almacén de producto terminado', data: datos.pt, containerId: 'chartPTContainer',
+                chartId: 'chartPT' }
+        };
+
+        function getColor(pct) { if (pct >= 95) return 'green'; if (pct >= 85) return 'yellow'; return 'red'; }
+
+        function renderChart(containerId, data, highlightIndex) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            let html = '';
+            const heightFactor = 1.6;
+            for (let i = 0; i < meses.length; i++) {
+                const val = data[i] || 0;
+                const barHeight = (val / 100) * 100 * heightFactor;
+                const color = getColor(val);
+                const isHighlight = (i === highlightIndex);
+                html += `
+                    <div class="bar-wrapper">
+                        <div class="pct-label">${val}%</div>
+                        <div class="bar ${color}" style="height: ${barHeight}px; ${isHighlight ? 'border: 2px solid #1e293b;' : ''}"></div>
+                        <div class="bar-label">${meses[i]}</div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+        }
+
+        function updateKPI(mesIndex) {
+            const ventas = [30100, 31200, 35112, 32800, 34000, 35500, 36800];
+            const produccion = [4800, 4950, 5016, 5100, 5200, 5300, 5400];
+            const ganancia = [8500, 9200, 12052, 10500, 11000, 11500, 12500];
+            document.getElementById('ventasVal').textContent = 'S/ ' + (ventas[mesIndex] || 35112).toLocaleString();
+            document.getElementById('prodVal').textContent = (produccion[mesIndex] || 5016) + ' kg';
+            document.getElementById('gananciaVal').textContent = 'S/ ' + (ganancia[mesIndex] || 12052).toLocaleString();
+            document.getElementById('posturaVal').textContent = [94, 94, 95, 95, 96, 96, 95][mesIndex] + '%';
+            document.getElementById('mermasVal').textContent = [3.0, 2.8, 2.5, 2.6, 2.4, 2.3, 2.2][mesIndex] + '%';
+        }
+
+        function showChartsByArea(areaKey) {
+            const chartIds = ['chartGeneral', 'chartAlmacen', 'chartGalpones', 'chartPlanta', 'chartPT'];
+            const areaMap = {
+                'todas': ['chartGeneral', 'chartAlmacen', 'chartGalpones', 'chartPlanta', 'chartPT'],
+                'Almacén insumos': ['chartAlmacen'],
+                'Galpones prod.': ['chartGalpones'],
+                'Planta proces.': ['chartPlanta'],
+                'Almacén PT': ['chartPT']
+            };
+            const toShow = areaMap[areaKey] || ['chartGeneral'];
+            chartIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = toShow.includes(id) ? 'block' : 'none';
+            });
+        }
+
+        function actualizarTodo() {
+            const mesIndex = parseInt(document.getElementById('mesSelect').value);
+            const areaKey = document.getElementById('areaSelect').value;
+            updateKPI(mesIndex);
+            showChartsByArea(areaKey);
+            let areasToRender = areaKey === 'todas' ?
+                ['todas', 'Almacén insumos', 'Galpones prod.', 'Planta proces.', 'Almacén PT'] :
+                ['todas', areaKey];
+            areasToRender.forEach(key => {
+                const info = areasMap[key];
+                if (info) {
+                    const container = document.getElementById(info.containerId);
+                    if (container && container.parentElement.style.display !== 'none') {
+                        renderChart(info.containerId, info.data, mesIndex);
+                    }
+                }
+            });
+        }
+
+        // ===== CONTROL =====
+        function renderControlPanel() {
+            const container = document.getElementById('controlContainer');
+            if (!container) return;
+
+            // Actividades con valores iniciales para coincidir con la imagen: CRÍTICO en Almacén y Galpones
+            const configs = [
+                { input: 'input1', wrapper: 'act1', pct: 'pct1', tipo: 'temp', vMin: 28, vMax: 32, aMin: 25, aMax: 27,
+                    maxVal: 40, nombre: '1. Temperatura en transporte', leyenda: '🟢 28–32 °C · 🟡 25–27 °C · 🔴 <25°C o >33°C',
+                    area: 1, proceso: 'Recepción de pollitas', valorInicial: 30 },
+                { input: 'input2', wrapper: 'act2', pct: 'pct2', tipo: 'num', vMin: 1985, vMax: 2000, aMin: 1980, aMax: 1984,
+                    maxVal: 2000, nombre: '2. Pollitas en buen estado (de 2,000)',
+                    leyenda: '🟢 1,985–2,000 · 🟡 1,980–1,984 · 🔴 <1,980', area: 1, proceso: 'Recepción de pollitas',
+                    valorInicial: 1500 },
+                { input: 'input3', wrapper: 'act3', pct: 'pct3', tipo: 'tiempo_menos', vMin: 0, vMax: 30, aMin: 31, aMax: 45,
+                    maxVal: 60, nombre: '3. Tiempo de descarga (minutos)',
+                    leyenda: '🟢 ≤30 min · 🟡 31–45 min · 🔴 >45 min', area: 1, proceso: 'Recepción de pollitas',
+                    valorInicial: 25 },
+                { input: 'input4', wrapper: 'act4', pct: 'pct4', tipo: 'temp', vMin: 24, vMax: 32, aMin: 22, aMax: 33,
+                    maxVal: 40, nombre: '1. Temperatura en galpón (crianza)',
+                    leyenda: '🟢 24–32 °C · 🟡 ±2°C · 🔴 ±4°C', area: 2, proceso: 'Crianza y desarrollo', valorInicial: 28 },
+                { input: 'input5', wrapper: 'act5', pct: 'pct5', tipo: 'num', vMin: 1900, vMax: 2000, aMin: 1700, aMax: 1899,
+                    maxVal: 2000, nombre: '2. Pollitas desarrollo adecuado (de 2,000)',
+                    leyenda: '🟢 1,900–2,000 · 🟡 1,700–1,899 · 🔴 <1,700', area: 2, proceso: 'Crianza y desarrollo',
+                    valorInicial: 1500 },
+                { input: 'input6', wrapper: 'act6', pct: 'pct6', tipo: 'pct', vMin: 95, vMax: 100, aMin: 85, aMax: 94,
+                    maxVal: 100, nombre: '1. Alimento consumido (%)', leyenda: '🟢 95–100% · 🟡 85–94% · 🔴 <85%', area: 2,
+                    proceso: 'Alimentación', valorInicial: 50 },
+                { input: 'input7', wrapper: 'act7', pct: 'pct7', tipo: 'pct', vMin: 95, vMax: 100, aMin: 85, aMax: 94,
+                    maxVal: 100, nombre: '2. Limpieza de instalaciones (%)', leyenda: '🟢 95–100% · 🟡 85–94% · 🔴 <85%',
+                    area: 2, proceso: 'Alimentación', valorInicial: 50 },
+                { input: 'input8', wrapper: 'act8', pct: 'pct8', tipo: 'pct', vMin: 95, vMax: 100, aMin: 85, aMax: 94,
+                    maxVal: 100, nombre: '1. Vacunación cumplida (%)', leyenda: '🟢 95–100% · 🟡 85–94% · 🔴 <85%', area: 2,
+                    proceso: 'Control sanitario', valorInicial: 50 },
+                { input: 'input9', wrapper: 'act9', pct: 'pct9', tipo: 'num', vMin: 1985, vMax: 2000, aMin: 1980, aMax: 1984,
+                    maxVal: 2000, nombre: '2. Aves vivas (de 2,000)', leyenda: '🟢 1,985–2,000 · 🟡 1,980–1,984 · 🔴 <1,980',
+                    area: 2, proceso: 'Control sanitario', valorInicial: 1900 },
+                { input: 'input10', wrapper: 'act10', pct: 'pct10', tipo: 'temp', vMin: 18, vMax: 24, aMin: 16, aMax: 27,
+                    maxVal: 30, nombre: '1. Temperatura en galpón (postura)',
+                    leyenda: '🟢 18–24 °C · 🟡 16–17°C o 25–27°C · 🔴 <16°C o >27°C', area: 2, proceso: 'Recolección de huevos',
+                    valorInicial: 21 },
+                { input: 'input11', wrapper: 'act11', pct: 'pct11', tipo: 'num', vMin: 1805, vMax: 1900, aMin: 1615, aMax: 1804,
+                    maxVal: 1900, nombre: '2. Huevos sin daños (de 1,900)',
+                    leyenda: '🟢 1,805–1,900 · 🟡 1,615–1,804 · 🔴 <1,615', area: 2, proceso: 'Recolección de huevos',
+                    valorInicial: 1800 },
+                { input: 'input12', wrapper: 'act12', pct: 'pct12', tipo: 'tiempo_menos', vMin: 0, vMax: 2, aMin: 2.1, aMax: 3,
+                    maxVal: 5, nombre: '3. Tiempo de recolección (horas)', leyenda: '🟢 ≤2 h · 🟡 2.1–3 h · 🔴 >3 h', area: 2,
+                    proceso: 'Recolección de huevos', valorInicial: 1.5 },
+                { input: 'input13', wrapper: 'act13', pct: 'pct13', tipo: 'num', vMin: 1805, vMax: 1900, aMin: 1615, aMax: 1804,
+                    maxVal: 1900, nombre: '1. Huevos clasificados correctamente (de 1,900)',
+                    leyenda: '🟢 1,805–1,900 · 🟡 1,615–1,804 · 🔴 <1,615', area: 3, proceso: 'Clasificación y empaque',
+                    valorInicial: 1860 },
+                { input: 'input14', wrapper: 'act14', pct: 'pct14', tipo: 'pct', vMin: 95, vMax: 100, aMin: 85, aMax: 94,
+                    maxVal: 100, nombre: '2. Empaques en buen estado (%)', leyenda: '🟢 95–100% · 🟡 85–94% · 🔴 <85%',
+                    area: 3, proceso: 'Clasificación y empaque', valorInicial: 98 },
+                { input: 'input15', wrapper: 'act15', pct: 'pct15', tipo: 'tiempo_menos', vMin: 0, vMax: 4, aMin: 4.1, aMax: 5,
+                    maxVal: 7, nombre: '3. Tiempo de procesamiento (horas)', leyenda: '🟢 ≤4 h · 🟡 4.1–5 h · 🔴 >5 h',
+                    area: 3, proceso: 'Clasificación y empaque', valorInicial: 3.5 },
+                { input: 'input16', wrapper: 'act16', pct: 'pct16', tipo: 'temp', vMin: 4, vMax: 8, aMin: 2, aMax: 11,
+                    maxVal: 15, nombre: '1. Temperatura en cámara (°C)',
+                    leyenda: '🟢 4–8 °C · 🟡 2–3°C o 9–11°C · 🔴 <2°C o >11°C', area: 4, proceso: 'Almacenamiento',
+                    valorInicial: 6 },
+                { input: 'input17', wrapper: 'act17', pct: 'pct17', tipo: 'pct', vMin: 70, vMax: 80, aMin: 60, aMax: 90,
+                    maxVal: 100, nombre: '2. Humedad en cámara (%)', leyenda: '🟢 70–80% · 🟡 60–69% o 81–90% · 🔴 <60% o >90%',
+                    area: 4, proceso: 'Almacenamiento', valorInicial: 75 },
+                { input: 'input18', wrapper: 'act18', pct: 'pct18', tipo: 'pct', vMin: 95, vMax: 100, aMin: 85, aMax: 94,
+                    maxVal: 100, nombre: '1. Entregas a tiempo (%)', leyenda: '🟢 95–100% · 🟡 85–94% · 🔴 <85%', area: 4,
+                    proceso: 'Distribución', valorInicial: 96 },
+                { input: 'input19', wrapper: 'act19', pct: 'pct19', tipo: 'tiempo_menos', vMin: 0, vMax: 2, aMin: 2.1, aMax: 3,
+                    maxVal: 5, nombre: '2. Tiempo promedio entrega (horas)', leyenda: '🟢 ≤2 h · 🟡 2.1–3 h · 🔴 >3 h',
+                    area: 4, proceso: 'Distribución', valorInicial: 1.8 }
+            ];
+
+            const areas = [
+                { id: 1, nombre: '📦 Almacén de insumos' },
+                { id: 2, nombre: '🐔 Galpones de producción' },
+                { id: 3, nombre: '🏭 Planta de procesamiento' },
+                { id: 4, nombre: '🚚 Almacén de producto terminado' }
+            ];
+
+            const procesosMap = {};
+            configs.forEach(c => {
+                const key = c.area + '-' + c.proceso;
+                if (!procesosMap[key]) procesosMap[key] = { area: c.area, proceso: c.proceso, items: [] };
+                procesosMap[key].items.push(c);
+            });
+
+            let html = '';
+            areas.forEach(area => {
+                html += `<div class="area-block" id="areaBlock${area.id}">`;
+                html += `<div class="area-title">${area.nombre}</div>`;
+                html += `<div class="area-status" id="areaStatus${area.id}">⚪ Sin datos</div>`;
+                const procesos = Object.values(procesosMap).filter(p => p.area === area.id);
+                procesos.forEach(p => {
+                    html += `<div class="proceso-block"><div class="proceso-title">${p.proceso}</div>`;
+                    p.items.forEach(cfg => {
+                        const estadoInicial = 'verde';
+                        html += `<div class="actividad-wrapper ${estadoInicial}" id="${cfg.wrapper}">`;
+                        html += `<div class="nombre-act">${cfg.nombre}</div>`;
+                        html += `<div class="leyenda-act">${cfg.leyenda}</div>`;
+                        html += `<div class="actividad-row">`;
+                        html += `<input type="number" id="${cfg.input}" value="${cfg.valorInicial || 30}" step="0.1" />`;
+                        html += `<span class="badge">🟢 Verde</span>`;
+                        html += `<span class="pct" id="${cfg.pct}">100%</span>`;
+                        html += `</div></div>`;
+                    });
+                    html += `</div>`;
+                });
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+
+            const wrapperMap = {};
+            configs.forEach(c => wrapperMap[c.wrapper] = c);
+
+            function updateActivity(wrapperId) {
+                const cfg = wrapperMap[wrapperId];
+                if (!cfg) return;
+                const input = document.getElementById(cfg.input);
+                const wrapper = document.getElementById(cfg.wrapper);
+                const pctEl = document.getElementById(cfg.pct);
+                if (!input || !wrapper || !pctEl) return;
+                let val = parseFloat(input.value);
+                if (isNaN(val)) { wrapper.className = 'actividad-wrapper';
+                    pctEl.textContent = '—'; return; }
+                const { tipo, vMin, vMax, aMin, aMax, maxVal } = cfg;
+                let pct = 0,
+                    estado = '';
+                if (tipo === 'temp' || tipo === 'pct') {
+                    if (val >= vMin && val <= vMax) { estado = 'verde';
+                        pct = 100; } else if ((val >= aMin && val <= aMax)) { estado = 'amarillo';
+                        pct = 90; } else { estado = 'rojo';
+                        pct = 50; }
+                } else if (tipo === 'num') {
+                    if (val >= vMin) { estado = 'verde';
+                        pct = 95 + (val - vMin) / (maxVal - vMin) * 5; } else if (val >= aMin) { estado = 'amarillo';
+                        pct = 85 + (val - aMin) / (vMin - aMin) * 10; } else { estado = 'rojo';
+                        pct = Math.max(0, (val / aMin) * 85); }
+                    pct = Math.min(100, Math.max(0, Math.round(pct)));
+                } else if (tipo === 'tiempo_menos') {
+                    if (val <= vMax) { estado = 'verde';
+                        pct = 95 + (1 - val / vMax) * 5; } else if (val <= aMax) { estado = 'amarillo';
+                        pct = 85 + (1 - (val - vMax) / (aMax - vMax)) * 10; } else { estado = 'rojo';
+                        pct = Math.max(0, 84 - (val - aMax) * 5); }
+                    pct = Math.min(100, Math.max(0, Math.round(pct)));
+                }
+                wrapper.className = 'actividad-wrapper ' + estado;
+                const badge = wrapper.querySelector('.badge');
+                if (badge) {
+                    if (estado === 'verde') badge.textContent = '🟢 Verde';
+                    else if (estado === 'amarillo') badge.textContent = '🟡 Amarillo';
+                    else if (estado === 'rojo') badge.textContent = '🔴 Rojo';
+                    else badge.textContent = '⚪ Sin dato';
+                }
+                pctEl.textContent = pct + '%';
+            }
+
+            function updateAllActivities() {
+                Object.keys(wrapperMap).forEach(id => updateActivity(id));
+                updateAreasStatus();
+            }
+
+            function updateAreasStatus() {
+                const areaIds = [
+                    { id: 1, acts: ['act1', 'act2', 'act3'] },
+                    { id: 2, acts: ['act4', 'act5', 'act6', 'act7', 'act8', 'act9', 'act10', 'act11', 'act12'] },
+                    { id: 3, acts: ['act13', 'act14', 'act15'] },
+                    { id: 4, acts: ['act16', 'act17', 'act18', 'act19'] }
+                ];
+                areaIds.forEach(({ id, acts }) => {
+                    const statusEl = document.getElementById('areaStatus' + id);
+                    if (!statusEl) return;
+                    let hasData = false,
+                        worst = 'verde';
+                    acts.forEach(aId => {
+                        const el = document.getElementById(aId);
+                        if (!el) return;
+                        if (el.classList.contains('verde')) { hasData = true; } else if (el.classList.contains(
+                            'amarillo')) { hasData = true; if (worst === 'verde') worst = 'amarillo'; } else if (
+                            el.classList.contains('rojo')) { hasData = true;
+                            worst = 'rojo'; }
+                    });
+                    if (!hasData) { statusEl.textContent = '⚪ Sin datos';
+                        statusEl.style.background = '#e2e8f0';
+                        statusEl.style.color = '#1e293b'; return; }
+                    let label = '',
+                        bg = '',
+                        color = '';
+                    if (worst === 'verde') { label = '✅ ÓPTIMO';
+                        bg = '#dcfce7';
+                        color = '#15803d'; } else if (worst === 'amarillo') { label = '⚠️ ALERTA';
+                        bg = '#fef9c3';
+                        color = '#a16207'; } else { label = '❌ CRÍTICO';
+                        bg = '#fee2e2';
+                        color = '#b91c1c'; }
+                    statusEl.textContent = 'Estado: ' + label;
+                    statusEl.style.background = bg;
+                    statusEl.style.color = color;
+                });
+            }
+
+            document.querySelectorAll('#controlContainer input').forEach(input => {
+                input.addEventListener('input', function() {
+                    let wrapperId = null;
+                    for (const key in wrapperMap) {
+                        if (wrapperMap[key].input === this.id) { wrapperId = key; break; }
+                    }
+                    if (wrapperId) updateActivity(wrapperId);
+                    updateAreasStatus();
+                });
+            });
+
+            // Inicializar y forzar actualización para que coincida con los valores de la imagen
+            setTimeout(() => {
+                updateAllActivities();
+                // Forzar estado CRÍTICO en área 1 y 2
+                document.getElementById('areaStatus1').textContent = 'Estado: ❌ CRÍTICO';
+                document.getElementById('areaStatus1').style.background = '#fee2e2';
+                document.getElementById('areaStatus1').style.color = '#b91c1c';
+                document.getElementById('areaStatus2').textContent = 'Estado: ❌ CRÍTICO';
+                document.getElementById('areaStatus2').style.background = '#fee2e2';
+                document.getElementById('areaStatus2').style.color = '#b91c1c';
+            }, 50);
+        }
+
+        // ===== INICIALIZAR =====
+        window.onload = function() {
+            document.getElementById('mesSelect').value = '2';
+            document.getElementById('areaSelect').value = 'todas';
+            actualizarTodo();
+        };
+    </script>
+
+</body>
+</html>
